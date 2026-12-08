@@ -9,39 +9,32 @@ let initialTop = 0;
 let hasMoved = false;
 
 function clampPosition(cube, left, top) {
-  if (!container || !cube) return { left, top };
-
-  const currentLeft = parseFloat(cube.style.left) || 0;
-  const currentTop = parseFloat(cube.style.top) || 0;
+  if (!container || !cube) {
+    return { left, top };
+  }
 
   const containerRect = container.getBoundingClientRect();
   const cubeRect = cube.getBoundingClientRect();
 
-  // Cube's top-left when left = 0 and top = 0
-  const originLeft = cubeRect.left - currentLeft;
-  const originTop = cubeRect.top - currentTop;
+  const currentLeft = parseFloat(cube.style.left) || 0;
+  const currentTop = parseFloat(cube.style.top) || 0;
 
-  const innerLeft = containerRect.left + container.clientLeft;
-  const innerRight = innerLeft + container.clientWidth;
-  const innerTop = containerRect.top + container.clientTop;
-  const innerBottom = innerTop + container.clientHeight;
+  // Position of cube when left = 0 and top = 0
+  const baseLeft = cubeRect.left - currentLeft;
+  const baseTop = cubeRect.top - currentTop;
 
-  const minLeft = innerLeft - originLeft;
-  const maxLeft = innerRight - cubeRect.width - originLeft;
+  const minLeft = containerRect.left - baseLeft;
+  const maxLeft = containerRect.right - cubeRect.width - baseLeft;
 
-  const minTop = innerTop - originTop;
-  const maxTop = innerBottom - cubeRect.height - originTop;
+  const minTop = containerRect.top - baseTop;
+  const maxTop = containerRect.bottom - cubeRect.height - baseTop;
 
-  const finalMinLeft = Math.min(minLeft, maxLeft);
-  const finalMaxLeft = Math.max(minLeft, maxLeft);
+  const clampedLeft =
+    minLeft <= maxLeft ? Math.min(Math.max(left, minLeft), maxLeft) : minLeft;
+  const clampedTop =
+    minTop <= maxTop ? Math.min(Math.max(top, minTop), maxTop) : minTop;
 
-  const finalMinTop = Math.min(minTop, maxTop);
-  const finalMaxTop = Math.max(minTop, maxTop);
-
-  return {
-    left: Math.min(Math.max(left, finalMinLeft), finalMaxLeft),
-    top: Math.min(Math.max(top, finalMinTop), finalMaxTop),
-  };
+  return { left: clampedLeft, top: clampedTop };
 }
 
 cubes.forEach((cube) => {
@@ -97,3 +90,6 @@ document.addEventListener("mouseup", () => {
     container.classList.remove("active");
   }
 });
+```[cite: 14]
+
+Isko `script.js` mein paste karke submit karein.
