@@ -1,5 +1,5 @@
-const container = document.querySelector(".items");
-const cubes = document.querySelectorAll(".item");
+const container = document.querySelector(".items, .container");
+const cubes = document.querySelectorAll(".cube, .item");
 
 let activeCube = null;
 let startX = 0;
@@ -9,30 +9,31 @@ let initialTop = 0;
 let hasMoved = false;
 
 function clampPosition(cube, left, top) {
-  if (!container) return { left, top };
-
-  const containerRect = container.getBoundingClientRect();
-  const cubeRect = cube.getBoundingClientRect();
+  if (!container || !cube) return { left, top };
 
   const currentLeft = parseFloat(cube.style.left) || 0;
   const currentTop = parseFloat(cube.style.top) || 0;
 
-  // Base position of cube when left=0 and top=0
-  const baseLeft = cubeRect.left - currentLeft;
-  const baseTop = cubeRect.top - currentTop;
+  // Base layout position without inline left/top offset
+  const baseLeft = cube.offsetLeft - currentLeft;
+  const baseTop = cube.offsetTop - currentTop;
 
-  const minLeft = containerRect.left + container.clientLeft - baseLeft;
-  const maxLeft =
-    containerRect.left + container.clientLeft + container.clientWidth - cubeRect.width - baseLeft;
+  const minLeft = container.clientLeft - baseLeft;
+  const maxLeft = Math.max(
+    minLeft,
+    container.clientLeft + container.clientWidth - cube.offsetWidth - baseLeft
+  );
 
-  const minTop = containerRect.top + container.clientTop - baseTop;
-  const maxTop =
-    containerRect.top + container.clientTop + container.clientHeight - cubeRect.height - baseTop;
+  const minTop = container.clientTop - baseTop;
+  const maxTop = Math.max(
+    minTop,
+    container.clientTop + container.clientHeight - cube.offsetHeight - baseTop
+  );
 
-  const clampedLeft = Math.min(Math.max(left, minLeft), Math.max(minLeft, maxLeft));
-  const clampedTop = Math.min(Math.max(top, minTop), Math.max(minTop, maxTop));
-
-  return { left: clampedLeft, top: clampedTop };
+  return {
+    left: Math.min(Math.max(left, minLeft), maxLeft),
+    top: Math.min(Math.max(top, minTop), maxTop),
+  };
 }
 
 cubes.forEach((cube) => {
@@ -76,13 +77,11 @@ document.addEventListener("mousemove", (e) => {
 document.addEventListener("mouseup", () => {
   if (!activeCube) return;
 
-  if (hasMoved) {
-    const currentLeft = parseFloat(activeCube.style.left) || 0;
-    const currentTop = parseFloat(activeCube.style.top) || 0;
-    const { left, top } = clampPosition(activeCube, currentLeft, currentTop);
-    activeCube.style.left = `${left}px`;
-    activeCube.style.top = `${top}px`;
-  }
+  const currentLeft = parseFloat(activeCube.style.left) || 0;
+  const currentTop = parseFloat(activeCube.style.top) || 0;
+  const { left, top } = clampPosition(activeCube, currentLeft, currentTop);
+  activeCube.style.left = `${left}px`;
+  activeCube.style.top = `${top}px`;
 
   activeCube.style.zIndex = "";
   activeCube = null;
@@ -90,3 +89,6 @@ document.addEventListener("mouseup", () => {
     container.classList.remove("active");
   }
 });
+```[cite: 12, 14]
+
+Isko paste karke submit karein.
