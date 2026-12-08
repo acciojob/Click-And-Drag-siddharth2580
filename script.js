@@ -14,25 +14,33 @@ function clampPosition(cube, left, top) {
   const currentLeft = parseFloat(cube.style.left) || 0;
   const currentTop = parseFloat(cube.style.top) || 0;
 
-  // Base layout position without inline left/top offset
-  const baseLeft = cube.offsetLeft - currentLeft;
-  const baseTop = cube.offsetTop - currentTop;
+  const containerRect = container.getBoundingClientRect();
+  const cubeRect = cube.getBoundingClientRect();
 
-  const minLeft = container.clientLeft - baseLeft;
-  const maxLeft = Math.max(
-    minLeft,
-    container.clientLeft + container.clientWidth - cube.offsetWidth - baseLeft
-  );
+  // Cube's top-left when left = 0 and top = 0
+  const originLeft = cubeRect.left - currentLeft;
+  const originTop = cubeRect.top - currentTop;
 
-  const minTop = container.clientTop - baseTop;
-  const maxTop = Math.max(
-    minTop,
-    container.clientTop + container.clientHeight - cube.offsetHeight - baseTop
-  );
+  const innerLeft = containerRect.left + container.clientLeft;
+  const innerRight = innerLeft + container.clientWidth;
+  const innerTop = containerRect.top + container.clientTop;
+  const innerBottom = innerTop + container.clientHeight;
+
+  const minLeft = innerLeft - originLeft;
+  const maxLeft = innerRight - cubeRect.width - originLeft;
+
+  const minTop = innerTop - originTop;
+  const maxTop = innerBottom - cubeRect.height - originTop;
+
+  const finalMinLeft = Math.min(minLeft, maxLeft);
+  const finalMaxLeft = Math.max(minLeft, maxLeft);
+
+  const finalMinTop = Math.min(minTop, maxTop);
+  const finalMaxTop = Math.max(minTop, maxTop);
 
   return {
-    left: Math.min(Math.max(left, minLeft), maxLeft),
-    top: Math.min(Math.max(top, minTop), maxTop),
+    left: Math.min(Math.max(left, finalMinLeft), finalMaxLeft),
+    top: Math.min(Math.max(top, finalMinTop), finalMaxTop),
   };
 }
 
@@ -89,6 +97,3 @@ document.addEventListener("mouseup", () => {
     container.classList.remove("active");
   }
 });
-```[cite: 12, 14]
-
-Isko paste karke submit karein.
