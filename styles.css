@@ -19,52 +19,165 @@ body {
 }
 
 .items {
-  height: 800px;
-  padding: 100px;
+  min-height: 800px;
+  padding: 40px;
   width: 100%;
+  max-width: 1200px;
   border: 1px solid white;
-  overflow-x: scroll;
-  overflow-y: hidden;
-  white-space: nowrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+  overflow: hidden;
   user-select: none;
   cursor: pointer;
-  transition: all 0.2s;
-  transform: scale(0.98);
-  will-change: transform;
+  transition: background-color 0.2s;
   position: relative;
-  background: rgba(255,255,255,0.1);
-  font-size: 0;
-  perspective: 500px;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .items.active {
-  background: rgba(255,255,255,0.3);
+  background: rgba(255, 255, 255, 0.3);
   cursor: grabbing;
   cursor: -webkit-grabbing;
-  transform: scale(1);
 }
 
 .item {
-  width: 200px;
-  height: calc(100% - 40px);
-  display: inline-flex;
+  width: 100%;
+  min-height: 180px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 80px;
+  font-size: 60px;
   font-weight: 100;
-  color: rgba(0,0,0,0.15);
-  box-shadow: inset 0 0 0 10px rgba(0,0,0,0.15);
+  color: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 10px rgba(0, 0, 0, 0.15);
+  position: relative;
+  left: 0;
+  top: 0;
 }
 
-.item:nth-child(9n+1) { background: dodgerblue;}
-.item:nth-child(9n+2) { background: goldenrod;}
-.item:nth-child(9n+3) { background: paleturquoise;}
-.item:nth-child(9n+4) { background: gold;}
-.item:nth-child(9n+5) { background: cadetblue;}
-.item:nth-child(9n+6) { background: tomato;}
-.item:nth-child(9n+7) { background: lightcoral;}
-.item:nth-child(9n+8) { background: darkslateblue;}
-.item:nth-child(9n+9) { background: rebeccapurple;}
+.item:nth-child(9n+1) { background: dodgerblue; }
+.item:nth-child(9n+2) { background: goldenrod; }
+.item:nth-child(9n+3) { background: paleturquoise; }
+.item:nth-child(9n+4) { background: gold; }
+.item:nth-child(9n+5) { background: cadetblue; }
+.item:nth-child(9n+6) { background: tomato; }
+.item:nth-child(9n+7) { background: lightcoral; }
+.item:nth-child(9n+8) { background: darkslateblue; }
+.item:nth-child(9n+9) { background: rebeccapurple; }
+```[cite: 17, 18]
 
-.item:nth-child(even) { transform: scaleX(1.31) rotateY(40deg); }
-.item:nth-child(odd) { transform: scaleX(1.31) rotateY(-40deg); }
+---
+
+### 2. JavaScript Code (`script.js`)
+
+```javascript
+const container = document.querySelector(".items");
+const cubes = document.querySelectorAll(".item");
+
+let activeCube = null;
+let startX = 0;
+let startY = 0;
+let initialLeft = 0;
+let initialTop = 0;
+let hasMoved = false;
+
+function clampPosition(cube, proposedLeft, proposedTop) {
+  if (!container || !cube) {
+    return { left: proposedLeft, top: proposedTop };
+  }
+
+  const currentLeft = parseFloat(cube.style.left) || 0;
+  const currentTop = parseFloat(cube.style.top) || 0;
+
+  const deltaLeft = proposedLeft - currentLeft;
+  const deltaTop = proposedTop - currentTop;
+
+  const containerRect = container.getBoundingClientRect();
+  const cubeRect = cube.getBoundingClientRect();
+
+  const innerLeft = containerRect.left + container.clientLeft;
+  const innerRight = innerLeft + container.clientWidth;
+  const innerTop = containerRect.top + container.clientTop;
+  const innerBottom = innerTop + container.clientHeight;
+
+  let futureLeft = cubeRect.left + deltaLeft;
+  let futureRight = futureLeft + cubeRect.width;
+  let futureTop = cubeRect.top + deltaTop;
+  let futureBottom = futureTop + cubeRect.height;
+
+  let adjustedDeltaLeft = deltaLeft;
+  let adjustedDeltaTop = deltaTop;
+
+  if (futureLeft < innerLeft) {
+    adjustedDeltaLeft += innerLeft - futureLeft;
+  } else if (futureRight > innerRight) {
+    adjustedDeltaLeft -= futureRight - innerRight;
+  }
+
+  if (futureTop < innerTop) {
+    adjustedDeltaTop += innerTop - futureTop;
+  } else if (futureBottom > innerBottom) {
+    adjustedDeltaTop -= futureBottom - innerBottom;
+  }
+
+  return {
+    left: currentLeft + adjustedDeltaLeft,
+    top: currentTop + adjustedDeltaTop,
+  };
+}
+
+cubes.forEach((cube) => {
+  cube.style.position = "relative";
+  cube.style.left = "0px";
+  cube.style.top = "0px";
+
+  cube.addEventListener("mousedown", (e) => {
+    activeCube = cube;
+    hasMoved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    initialLeft = parseFloat(cube.style.left) || 0;
+    initialTop = parseFloat(cube.style.top) || 0;
+
+    if (container) {
+      container.classList.add("active");
+    }
+    cube.style.zIndex = "10";
+  });
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (!activeCube) return;
+
+  const deltaX = e.clientX - startX;
+  const deltaY = e.clientY - startY;
+
+  if (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2) {
+    hasMoved = true;
+  }
+
+  const nextLeft = initialLeft + deltaX;
+  const nextTop = initialTop + deltaY;
+
+  const { left, top } = clampPosition(activeCube, nextLeft, nextTop);
+  activeCube.style.left = `${left}px`;
+  activeCube.style.top = `${top}px`;
+});
+
+document.addEventListener("mouseup", () => {
+  if (!activeCube) return;
+
+  const currentLeft = parseFloat(activeCube.style.left) || 0;
+  const currentTop = parseFloat(activeCube.style.top) || 0;
+  const { left, top } = clampPosition(activeCube, currentLeft, currentTop);
+  activeCube.style.left = `${left}px`;
+  activeCube.style.top = `${top}px`;
+
+  activeCube.style.zIndex = "";
+  activeCube = null;
+  if (container) {
+    container.classList.remove("active");
+  }
+});
+```[cite: 17, 18]
